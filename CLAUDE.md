@@ -249,7 +249,14 @@ the same rhythm: build, test, check in the mobile browser, deploy, verify on the
 - "This week" (Mon–Sun), via `weekConsistency` in `src/domain/training.ts` (unit-tested):
   workouts vs planned days (planned days that passed without one are misses); days with food
   logged; days protein reached that day's target (rounded). Today joins a count only once it
-  is hit, so numbers don't drop in the morning. The backup reminder lives here (not on Train).
+  is hit, so numbers don't drop in the morning.
+- Body card: this calendar week's average body weight vs last week's (`weightTrend` in
+  `src/domain/home.ts`), with weigh-in counts; then each other active measurement type that
+  has entries, with its latest value and change since the previous entry. No graphs.
+- Reminders at the top, only when they apply (`homeReminders`, unit-tested), in this order:
+  backup (once there is any data; none or 7+ days old), weight (body weight has been logged
+  before, but not in 7+ days; opens the weight box), yesterday's food (nothing logged
+  yesterday, but food was logged in the 2 weeks before; opens yesterday's food day).
 
 ## Train home
 

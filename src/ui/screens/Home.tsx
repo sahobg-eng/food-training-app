@@ -2,21 +2,20 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { getLastExportAt } from '../../db/backup';
 import { entriesBetween, entriesForDate } from '../../db/foods';
 import { getDayPlan, getMacroSettings, setDayType, type DayPlan } from '../../db/macros';
-import { entriesOn, latestValues, listMeasurementTypes, logMeasurements } from '../../db/measurements';
+import { entriesOn, latestValues, listEntries, listMeasurementTypes, logMeasurements, type LatestValue } from '../../db/measurements';
 import { listRoutines } from '../../db/routines';
 import type { DateStr, MeasurementEntry, MeasurementType, Routine, Workout } from '../../db/types';
 import { getActiveWorkout, listFinishedWorkouts, startWorkout, type WorkoutSummary } from '../../db/workouts';
-import { toDateStr } from '../../domain/dates';
+import { addDays, toDateStr } from '../../domain/dates';
+import { homeReminders, weightTrend, type Reminder, type WeightTrend } from '../../domain/home';
 import { sumMacros, type Macros } from '../../domain/food';
-import { formatDay, formatDuration, formatKg } from '../../domain/format';
+import { formatChange, formatDay, formatDuration, formatKg } from '../../domain/format';
 import { versionFor, WEEKDAY_LABELS } from '../../domain/macros';
 import { nextRoutine, weekConsistency, weekOf, type ConsistencyRow } from '../../domain/training';
 import { navigate } from '../../router';
 import { GearIcon, PlayIcon } from '../components/Icons';
 import { Timer } from '../components/Timer';
 import { errorMessage } from '../errors';
-
-const BACKUP_NUDGE_DAYS = 7;
 
 interface HomeData {
   today: DateStr;
@@ -30,7 +29,10 @@ interface HomeData {
   weightToday: MeasurementEntry | null;
   week: ReturnType<typeof weekConsistency>;
   days: DateStr[];
-  lastExport: number | null;
+  trend: WeightTrend;
+  /** Other active measurement types with at least one entry, and their latest values. */
+  others: { type: MeasurementType; latest: LatestValue }[];
+  reminders: Reminder[];
 }
 
 async function loadHome(): Promise<HomeData> {
@@ -50,11 +52,18 @@ async function loadHome(): Promise<HomeData> {
       entriesOn(today),
       getLastExportAt(),
     ]);
-  const plans = await Promise.all(days.filter((d) => d <= today).map((d) => getDayPlan(d)));
+  const yesterday = addDays(today, -1);
+  const bodyWeight = types.find((t) => t.isDefault) ?? null;
+  const [plans, weights, foodYesterday, foodBefore] = await Promise.all([
+    Promise.all(days.filter((d) => d <= today).map((d) => getDayPlan(d))),
+    bodyWeight ? listEntries(bodyWeight.id) : Promise.resolve([]),
+    entriesForDate(yesterday),
+    entriesBetween(addDays(yesterday, -14), addDays(yesterday, -1)),
+  ]);
 
   const foodByDate = new Map<DateStr, Macros[]>();
   for (const e of weekEntries) foodByDate.set(e.date, [...(foodByDate.get(e.date) ?? []), e]);
-  const bodyWeight = types.find((t) => t.isDefault) ?? null;
+  const lastWeight = bodyWeight ? (latest.get(bodyWeight.id)?.latest ?? null) : null;
 
   return {
     today,
@@ -64,10 +73,23 @@ async function loadHome(): Promise<HomeData> {
     routines,
     finished,
     bodyWeight,
-    lastWeight: bodyWeight ? (latest.get(bodyWeight.id)?.latest ?? null) : null,
+    lastWeight,
     weightToday: bodyWeight ? (onToday.get(bodyWeight.id) ?? null) : null,
     days,
-    lastExport,
+    trend: weightTrend(weights, today),
+    others: types
+      .filter((t) => !t.isDefault && !t.archived && latest.has(t.id))
+      .map((t) => ({ type: t, latest: latest.get(t.id)! })),
+    reminders: homeReminders({
+      today,
+      now: Date.now(),
+      hasTrainingData: finished.length > 0,
+      lastExportAt: lastExport,
+      lastWeightDate: lastWeight?.date ?? null,
+      tracksWeight: lastWeight !== null,
+      foodYesterday: foodYesterday.length > 0,
+      tracksFood: foodBefore.length > 0 || foodYesterday.length > 0,
+    }),
     week: weekConsistency({
       days,
       today,
@@ -83,6 +105,8 @@ async function loadHome(): Promise<HomeData> {
 
 export function Home() {
   const [data, setData] = useState<HomeData | null>(null);
+  // The weight box can be opened from its quick action or from the weight reminder.
+  const [weightOpen, setWeightOpen] = useState(false);
   const reload = () => loadHome().then(setData);
   useEffect(() => void reload(), []);
 
@@ -99,10 +123,11 @@ export function Home() {
       </header>
       {data && (
         <>
-          <BackupNudge lastExport={data.lastExport} hasData={data.finished.length > 0} />
+          <Reminders data={data} onWeight={() => setWeightOpen(true)} />
           <TodayCard data={data} onChange={reload} />
-          <QuickActions data={data} onChange={reload} />
+          <QuickActions data={data} onChange={reload} weightOpen={weightOpen} setWeightOpen={setWeightOpen} />
           <WeekCard data={data} />
+          <BodyCard data={data} />
         </>
       )}
     </section>
@@ -271,14 +296,20 @@ function WorkoutStatus({ data }: { data: HomeData }) {
 }
 
 /** + Food, one-tap weight, Start workout. */
-function QuickActions({ data, onChange }: { data: HomeData; onChange: () => void }) {
+function QuickActions(props: {
+  data: HomeData;
+  onChange: () => void;
+  weightOpen: boolean;
+  setWeightOpen: (open: boolean) => void;
+}) {
+  const { data, onChange } = props;
   return (
     <section class="quick" aria-label="Quick actions">
       <a class="quick-btn" href={`#/food/add/${data.today}`}>
         <span class="quick-ico">+</span>
         <span>Food</span>
       </a>
-      <WeightQuick data={data} onChange={onChange} />
+      <WeightQuick data={data} onChange={onChange} editing={props.weightOpen} setEditing={props.setWeightOpen} />
       <a class="quick-btn" href={data.active ? `#/train/workout/${data.active.id}` : '#/train/start'}>
         <span class="quick-ico">
           <PlayIcon size={18} />
@@ -290,8 +321,13 @@ function QuickActions({ data, onChange }: { data: HomeData; onChange: () => void
 }
 
 /** Today's body weight in one tap: prefilled with the last value. */
-function WeightQuick({ data, onChange }: { data: HomeData; onChange: () => void }) {
-  const [editing, setEditing] = useState(false);
+function WeightQuick(props: {
+  data: HomeData;
+  onChange: () => void;
+  editing: boolean;
+  setEditing: (open: boolean) => void;
+}) {
+  const { data, onChange, editing, setEditing } = props;
   const [value, setValue] = useState('');
   const [error, setError] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -299,18 +335,19 @@ function WeightQuick({ data, onChange }: { data: HomeData; onChange: () => void 
 
   useEffect(() => {
     if (!editing) return;
-    input.current?.focus();
-    input.current?.select();
+    // Prefill when opened (from the button or the reminder), then focus with the text selected.
+    const v = data.weightToday ?? data.lastWeight;
+    setValue(v ? formatKg(v.value) : '');
+    setError(null);
+    requestAnimationFrame(() => {
+      input.current?.focus();
+      input.current?.select();
+    });
   }, [editing]);
 
   if (!type) return null;
 
-  function open() {
-    const v = data.weightToday ?? data.lastWeight;
-    setValue(v ? formatKg(v.value) : '');
-    setError(null);
-    setEditing(true);
-  }
+  const open = () => setEditing(true);
 
   async function save(ev: Event) {
     ev.preventDefault();
@@ -407,14 +444,79 @@ function WeekCard({ data }: { data: HomeData }) {
   );
 }
 
-function BackupNudge({ lastExport, hasData }: { lastExport: number | null; hasData: boolean }) {
-  if (!hasData) return null;
-  const days = lastExport === null ? null : Math.floor((Date.now() - lastExport) / 86_400_000);
-  if (days !== null && days < BACKUP_NUDGE_DAYS) return null;
+/** Only the reminders that apply right now (see homeReminders). */
+function Reminders({ data, onWeight }: { data: HomeData; onWeight: () => void }) {
+  if (data.reminders.length === 0) return null;
+  const yesterday = addDays(data.today, -1);
   return (
-    <a class="nudge" href="#/settings">
-      <span class="grow">{days === null ? 'No backup yet.' : `Last backup ${days} days ago.`} Your data is only on this phone.</span>
-      <strong>Back up ›</strong>
+    <div class="reminders">
+      {data.reminders.map((r) =>
+        r.kind === 'weight' ? (
+          <button key={r.kind} type="button" class="nudge" onClick={onWeight}>
+            <span class="grow">{r.text}</span>
+            <strong>Log now ›</strong>
+          </button>
+        ) : (
+          <a key={r.kind} class="nudge" href={r.kind === 'backup' ? '#/settings' : `#/food/day/${yesterday}`}>
+            <span class="grow">{r.text}</span>
+            <strong>{r.kind === 'backup' ? 'Back up ›' : 'Log it ›'}</strong>
+          </a>
+        ),
+      )}
+    </div>
+  );
+}
+
+/** Weekly average weight against last week, and the latest of the other measurements. */
+function BodyCard({ data }: { data: HomeData }) {
+  const { trend, others } = data;
+  if (!trend.thisWeek && !trend.lastWeek && others.length === 0) return null;
+  const n = (c: number) => `${c} weigh-in${c === 1 ? '' : 's'}`;
+  return (
+    <a class="card body-card" href="#/body">
+      <div class="row">
+        <strong class="grow">Body</strong>
+        <span class="chev" aria-hidden="true">
+          ›
+        </span>
+      </div>
+      {(trend.thisWeek || trend.lastWeek) && (
+        <div class="bw-trend">
+          <span class="muted small">Body weight · weekly average</span>
+          {trend.thisWeek ? (
+            <span class="row bw-main">
+              <span class="bw-big">{formatKg(trend.thisWeek.avg)} kg</span>
+              {trend.change !== null && (
+                <span class={trend.change < 0 ? 'bw-change down' : trend.change > 0 ? 'bw-change up' : 'bw-change'}>
+                  {formatChange(trend.change)} vs last week
+                </span>
+              )}
+            </span>
+          ) : (
+            <span class="bw-main muted">No weigh-in this week yet</span>
+          )}
+          <span class="muted small">
+            {trend.thisWeek ? `This week: ${n(trend.thisWeek.count)}` : ''}
+            {trend.thisWeek && trend.lastWeek ? ' · ' : ''}
+            {trend.lastWeek ? `last week ${formatKg(trend.lastWeek.avg)} kg (${n(trend.lastWeek.count)})` : ''}
+          </span>
+        </div>
+      )}
+      {others.length > 0 && (
+        <ul class="other-measures">
+          {others.map(({ type, latest: l }) => (
+            <li key={type.id} class="row">
+              <span class="grow">{type.name}</span>
+              <strong>
+                {formatKg(l.latest.value)} {type.unit}
+              </strong>
+              <span class="muted small other-change">
+                {l.previous ? `${formatChange(l.latest.value - l.previous.value)} since ${formatDay(l.previous.date)}` : formatDay(l.latest.date)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
     </a>
   );
 }

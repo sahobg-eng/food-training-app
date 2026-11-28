@@ -557,3 +557,16 @@ a.hero-btn.primary, button.hero-btn.primary { background: var(--accent); border:
 .dot.off { background: var(--border); width: 6px; height: 6px; }
 .dot.future { background: transparent; border: 2px solid var(--border); }
 .wc-count { text-align: right; font-variant-numeric: tabular-nums; font-size: 0.9rem; }
+
+/* Home: reminders and body card */
+.reminders { display: grid; gap: 8px; }
+.reminders .nudge { margin: 0; width: 100%; text-align: left; font: inherit; }
+.body-card { display: grid; gap: 10px; padding: 14px; color: var(--text); text-decoration: none; }
+.bw-trend { display: grid; gap: 2px; }
+.bw-main { align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.bw-big { font-size: 1.8rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.bw-change { font-weight: 700; color: var(--muted); }
+.bw-change.down, .bw-change.up { color: var(--text); }
+.other-measures { list-style: none; margin: 0; padding: 10px 0 0; display: grid; gap: 6px; border-top: 1px solid var(--border); }
+.other-measures li { gap: 8px; flex-wrap: wrap; }
+.other-change { flex-basis: 100%; text-align: right; margin-top: -4px; }
