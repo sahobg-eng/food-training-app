@@ -320,40 +320,7 @@ button.danger-solid { background: var(--danger); border-color: var(--danger); co
 .measure-row.entry input { border-color: var(--muted); }
 .warn-note { color: #f59e0b; }
 
-/* ---------- Train home: round start button + icon tiles ---------- */
-.start-wrap { display: flex; justify-content: center; margin: 20px 0 32px; }
-.start-btn {
-  width: 184px; height: 184px; border-radius: 50%;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-  color: #052e16; text-decoration: none; text-align: center;
-  background: radial-gradient(circle at 35% 30%, #4ade80, #16a34a 70%);
-  box-shadow: 0 10px 30px rgb(34 197 94 / 0.35), inset 0 -6px 14px rgb(0 0 0 / 0.15);
-  transition: transform 0.1s;
-}
-.start-btn:active { transform: scale(0.96); }
-.start-btn[aria-disabled='true'] { opacity: 0.6; pointer-events: none; }
-.start-label { font-size: 1.2rem; font-weight: 800; }
-.start-sub { font-size: 0.85rem; font-weight: 600; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.resume-btn .timer { font-size: 1.6rem; color: #052e16; }
-
-.tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
-.tile {
-  --tone: var(--accent);
-  position: relative; aspect-ratio: 1;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
-  color: var(--text); text-decoration: none;
-  background: color-mix(in srgb, var(--tone) 14%, var(--surface));
-  border: 1px solid color-mix(in srgb, var(--tone) 45%, var(--border));
-  border-radius: 18px;
-  transition: transform 0.1s;
-}
-.tile:active { transform: scale(0.96); }
-.tile-icon { color: var(--tone); display: flex; }
-.tile-label { font-weight: 700; font-size: 1.1rem; }
-.tile-count {
-  position: absolute; top: 8px; right: 10px;
-  font-size: 0.8rem; font-weight: 700; color: var(--muted);
-}
+/* ---------- Train home ---------- */
 .tile-routines { --tone: #38bdf8; }
 .tile-exercises { --tone: #22c55e; }
 .tile-history { --tone: #c084fc; }
@@ -452,3 +419,76 @@ button.set-line { width: 100%; text-align: left; font: inherit; color: var(--tex
 .chip.primary { background: var(--accent); border-color: var(--accent); color: #052e16; }
 .chip.secondary { background: color-mix(in srgb, var(--accent) 18%, var(--bg)); border-color: var(--accent); color: var(--text); }
 .edit-row .catalog { margin-top: 4px; }
+
+.train-home { display: grid; gap: 14px; }
+.train-home > * { margin: 0; }
+
+/* Hero: the one main action */
+.hero {
+  display: grid; gap: 6px; padding: 18px; border-radius: 20px; text-decoration: none; color: var(--text);
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgb(34 197 94 / 0.28), transparent 55%),
+    linear-gradient(160deg, #163a2a, var(--surface) 70%);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border));
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.25);
+}
+.hero-kicker { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.hero-title { font-size: 1.5rem; font-weight: 800; line-height: 1.2; }
+.hero-meta { color: var(--muted); font-size: 0.9rem; }
+.hero-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 52px; margin-top: 8px; padding: 0 18px; border-radius: 14px;
+  font-size: 1.05rem; font-weight: 800; text-decoration: none;
+}
+a.hero-btn.primary, button.hero-btn.primary { background: var(--accent); border: none; color: #052e16; }
+.hero-alt { justify-self: center; margin-top: 2px; font-size: 0.9rem; font-weight: 600; text-decoration: none; color: var(--muted); }
+.hero-live .hero-row { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; }
+.hero-live .timer { font-size: 2rem; }
+.hero-live .hero-btn { margin: 0; background: var(--accent); color: #052e16; }
+
+/* This week */
+.week-card { display: grid; gap: 10px; padding: 14px; }
+.week-head { align-items: baseline; }
+.week-count { color: var(--muted); font-size: 0.9rem; }
+.week-count strong { color: var(--text); font-size: 1.1rem; }
+.week-bar { height: 10px; }
+.fill.done { background: linear-gradient(90deg, var(--accent), #86efac); }
+.week-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.wk-day {
+  display: grid; justify-items: center; gap: 2px; min-height: 0; min-width: 0; padding: 6px 0;
+  border-radius: 12px; border: 1px solid transparent; background: var(--bg); color: var(--text);
+}
+.wk-day:disabled { opacity: 1; }
+.wk-label { font-size: 0.7rem; font-weight: 700; color: var(--muted); }
+.wk-num { font-weight: 700; font-variant-numeric: tabular-nums; }
+.wk-mark { height: 18px; font-size: 0.8rem; font-weight: 900; line-height: 18px; }
+.wk-day.planned { border-style: dashed; border-color: var(--muted); }
+.wk-day.has { background: color-mix(in srgb, var(--accent) 22%, var(--surface)); border: 1px solid var(--accent); }
+.wk-day.has .wk-mark { color: var(--accent); }
+.wk-day.today { box-shadow: inset 0 0 0 2px var(--text); }
+.wk-day.future .wk-num { color: var(--muted); }
+.wk-day.sel { background: var(--accent); }
+.wk-day.sel * { color: #052e16 !important; }
+.week-hint { margin: 0; }
+.week-card button.month-toggle { justify-self: start; margin: 0; padding: 4px 0; font-weight: 600; text-decoration: none; color: var(--accent); }
+.week-card .calendar { margin: 0; padding: 0; background: none; border: none; }
+
+/* Last workout */
+.last-workout { display: grid; gap: 2px; padding: 12px 14px; color: var(--text); text-decoration: none; }
+
+/* Compact shortcuts */
+.shortcuts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.shortcut {
+  --tone: var(--accent);
+  display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 10px 12px;
+  color: var(--text); text-decoration: none; border-radius: 16px;
+  background: color-mix(in srgb, var(--tone) 12%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--tone) 40%, var(--border));
+}
+.shortcut-icon {
+  display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 12px;
+  color: var(--tone); background: color-mix(in srgb, var(--tone) 18%, var(--bg));
+}
+.shortcut-text { display: grid; line-height: 1.25; }
+.shortcut.tile-routines { --tone: #38bdf8; }
+.shortcut.tile-exercises { --tone: #22c55e; }

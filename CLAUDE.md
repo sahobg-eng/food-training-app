@@ -236,6 +236,17 @@ the same rhythm: build, test, check in the mobile browser, deploy, verify on the
     favourites, edit/delete entries on any day, daily view (consumed / target / remaining).
 11. **Polish** — empty states, confirm dialogs for deletes, final offline and install check.
 
+## Train home
+
+- Hero card: Resume (with timer) while a workout runs; otherwise "Next up" = the routine after
+  the most recently done one, in routine-list order, wrapping round (`nextRoutine` in
+  `src/domain/training.ts`), with Start and "Other workout".
+- "This week": weekly target = number of workout days in the weekly schedule in force today
+  (Food → Goals); no schedule means no target, just a count. Mon–Sun strip: done days ticked,
+  planned days dashed, today ringed. "Month view" expands `WorkoutCalendar` (open state kept in
+  localStorage as a per-device convenience only).
+- Then the last finished workout, and compact Routines / Exercises shortcuts.
+
 ## UI conventions
 
 - Confirm deletes and other irreversible actions with `confirmDialog()` from
