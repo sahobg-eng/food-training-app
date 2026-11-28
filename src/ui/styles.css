@@ -492,3 +492,68 @@ a.hero-btn.primary, button.hero-btn.primary { background: var(--accent); border:
 .shortcut-text { display: grid; line-height: 1.25; }
 .shortcut.tile-routines { --tone: #38bdf8; }
 .shortcut.tile-exercises { --tone: #22c55e; }
+
+/* ---------- Home ---------- */
+.home { display: grid; gap: 14px; }
+.home > * { margin: 0; }
+.home-head { display: flex; align-items: center; gap: 8px; }
+.home-head h1 { margin: 4px 0 0; }
+.gear { display: flex; align-items: center; justify-content: center; height: var(--tap); color: var(--muted); background: var(--surface); border: 1px solid var(--border); border-radius: 50%; text-decoration: none; }
+
+.today-card { display: grid; gap: 12px; padding: 16px; }
+.day-pill { padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.02em; }
+.day-pill.workout { color: #052e16; background: var(--accent); }
+.day-pill.rest { color: var(--text); background: #334155; }
+.today-card button.switch-link { margin: 0; color: var(--muted); }
+.kcal-block { display: grid; color: var(--text); text-decoration: none; }
+.kcal-big { font-size: 2.6rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.macro-bars { display: grid; gap: 8px; }
+.mbar { display: grid; gap: 4px; }
+.mbar .bar { height: 6px; }
+.mbar.strong .bar { height: 10px; }
+.mbar.strong .grow { font-weight: 700; }
+
+.wo-status {
+  display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 14px;
+  color: var(--text); text-decoration: none; background: var(--bg); border: 1px solid var(--border);
+}
+.wo-status .grow { display: grid; min-width: 0; }
+.wo-kicker { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.wo-status.live, .wo-status.next { border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); }
+.wo-status.live .wo-kicker, .wo-status.next .wo-kicker { color: var(--accent); }
+.wo-status.done { background: color-mix(in srgb, var(--accent) 14%, var(--bg)); border-color: var(--accent); }
+.wo-check { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: #052e16; font-weight: 900; }
+.wo-go { font-weight: 800; color: var(--accent); }
+.wo-go-btn { display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 0 16px; min-height: 44px; }
+.wo-status .error { flex-basis: 100%; }
+
+.quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; align-items: stretch; }
+.quick-sub { margin-top: -4px; font-size: 0.75rem; font-weight: 600; color: var(--muted); }
+.quick-btn {
+  display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 84px; padding: 10px 6px;
+  font: inherit; font-weight: 700; font-size: 0.9rem; text-align: center; color: var(--text); text-decoration: none;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+}
+.quick-ico {
+  display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 12px;
+  font-size: 1.2rem; font-weight: 900; color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--bg));
+}
+.quick-btn.weighed { border-color: var(--accent); }
+.weight-form { justify-items: stretch; gap: 6px; border-color: var(--accent); }
+.weight-form input { min-height: 40px; padding: 0 4px; text-align: center; font-size: 1.1rem; }
+.weight-form .small-btn { min-height: 36px; padding: 0 8px; }
+.weight-form .error { margin: 0; }
+
+.week-consistency { display: grid; gap: 10px; padding: 14px; }
+.week-consistency p { margin: 0; }
+.wc-grid { display: grid; grid-template-columns: minmax(64px, 1fr) repeat(7, 20px) 44px; gap: 8px 4px; align-items: center; }
+.wc-day { text-align: center; font-size: 0.72rem; font-weight: 700; color: var(--muted); }
+.wc-day.today { color: var(--text); }
+.wc-row { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; color: var(--text); text-decoration: none; }
+.wc-label { font-size: 0.9rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dot { justify-self: center; width: 14px; height: 14px; border-radius: 50%; }
+.dot.hit { background: var(--accent); }
+.dot.miss { background: transparent; border: 2px solid #f59e0b; }
+.dot.off { background: var(--border); width: 6px; height: 6px; }
+.dot.future { background: transparent; border: 2px solid var(--border); }
+.wc-count { text-align: right; font-variant-numeric: tabular-nums; font-size: 0.9rem; }

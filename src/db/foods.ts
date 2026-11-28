@@ -256,3 +256,8 @@ export async function updateFoodEntry(
 export async function deleteFoodEntry(id: string): Promise<void> {
   await (await getDB()).delete('foodEntries', id);
 }
+
+/** Food entries with a date in [from, to] (inclusive). */
+export async function entriesBetween(from: DateStr, to: DateStr): Promise<FoodEntry[]> {
+  return (await getDB()).getAllFromIndex('foodEntries', 'date', IDBKeyRange.bound(from, to));
+}

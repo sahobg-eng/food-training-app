@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { getStorageStatus, type StorageStatus } from '../../db/status';
 import { BackupPanel } from '../components/BackupPanel';
+import { ScreenHeader } from '../components/ScreenHeader';
 
 const PERSIST_LABEL = {
   persistent: 'Persistent — the browser will not clear it on its own',
@@ -18,7 +19,7 @@ export function Settings() {
 
   return (
     <section>
-      <h1>Settings</h1>
+      <ScreenHeader title="Settings" back="/home" />
       <h2>Backup</h2>
       <BackupPanel />
       <h2>Storage</h2>

@@ -64,3 +64,13 @@ export function PlayIcon({ size = 40 }: IconProps) {
     </svg>
   );
 }
+
+export function GearIcon({ size = 26 }: IconProps) {
+  return (
+    <svg {...base(size)}>
+      <circle cx="16" cy="16" r="4" />
+      <path d="M16 3.5v3.2M16 25.3v3.2M3.5 16h3.2M25.3 16h3.2M7.2 7.2l2.2 2.2M22.6 22.6l2.2 2.2M7.2 24.8l2.2-2.2M22.6 9.4l2.2-2.2" />
+      <circle cx="16" cy="16" r="9" />
+    </svg>
+  );
+}

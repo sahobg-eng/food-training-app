@@ -1,6 +1,5 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { getLastExportAt } from '../../db/backup';
 import { listExercises } from '../../db/exercises';
 import { getMacroSettings } from '../../db/macros';
 import { listRoutines } from '../../db/routines';
@@ -17,7 +16,6 @@ import { Timer } from '../components/Timer';
 import { WorkoutCalendar } from '../components/WorkoutCalendar';
 import { errorMessage } from '../errors';
 
-const BACKUP_NUDGE_DAYS = 7;
 const MONTH_KEY = 'train.monthOpen';
 
 interface HomeData {
@@ -26,18 +24,16 @@ interface HomeData {
   active: Workout | null;
   finished: WorkoutSummary[]; // newest first
   plannedWeekdays: number[]; // from the weekly schedule (Food → Goals), Monday = 0
-  lastExport: number | null;
 }
 
 async function loadHome(): Promise<HomeData> {
   const today = toDateStr();
-  const [exercises, routines, active, finished, settings, lastExport] = await Promise.all([
+  const [exercises, routines, active, finished, settings] = await Promise.all([
     listExercises(),
     listRoutines(),
     getActiveWorkout(),
     listFinishedWorkouts(),
     getMacroSettings(),
-    getLastExportAt(),
   ]);
   return {
     exerciseCount: exercises.length,
@@ -45,7 +41,6 @@ async function loadHome(): Promise<HomeData> {
     active: active ?? null,
     finished,
     plannedWeekdays: versionFor(settings.schedules, today)?.workoutWeekdays ?? [],
-    lastExport,
   };
 }
 
@@ -58,7 +53,6 @@ export function TrainHome() {
       <ScreenHeader title="Train" />
       {data && (
         <>
-          <BackupNudge lastExport={data.lastExport} hasData={data.finished.length > 0} />
           {data.exerciseCount === 0 && data.finished.length === 0 && !data.active && <GettingStarted />}
           <HeroCard data={data} />
           <WeekCard data={data} />
@@ -287,19 +281,6 @@ function GettingStarted() {
         and then.
       </p>
     </div>
-  );
-}
-
-/** Reminds to export once there is training data and no backup in the last week. */
-function BackupNudge({ lastExport, hasData }: { lastExport: number | null; hasData: boolean }) {
-  if (!hasData) return null;
-  const days = lastExport === null ? null : Math.floor((Date.now() - lastExport) / 86_400_000);
-  if (days !== null && days < BACKUP_NUDGE_DAYS) return null;
-  return (
-    <a class="nudge" href="#/settings">
-      <span class="grow">{days === null ? 'No backup yet.' : `Last backup ${days} days ago.`} Your data is only on this phone.</span>
-      <strong>Back up ›</strong>
-    </a>
   );
 }
 

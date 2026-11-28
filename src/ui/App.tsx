@@ -5,6 +5,7 @@ import { match, navigate, useRoute } from '../router';
 import { BottomNav, type Tab } from './components/BottomNav';
 import { ConfirmHost } from './components/ConfirmDialog';
 import { UpdateBanner } from './components/UpdateBanner';
+import { Home } from './screens/Home';
 import { Settings } from './screens/Settings';
 import { TrainHome } from './screens/TrainHome';
 import { Exercises } from './screens/Exercises';
@@ -21,16 +22,19 @@ import { Goals } from './screens/Goals';
 import { AddFood } from './screens/AddFood';
 import { FoodEditor, Foods } from './screens/Foods';
 
+// Settings is reached from the gear on Home, so it has no tab.
 const TABS: Tab[] = [
+  { path: '/home', label: 'Home' },
   { path: '/train', label: 'Train' },
   { path: '/body', label: 'Body' },
   { path: '/food', label: 'Food' },
-  { path: '/settings', label: 'Settings' },
 ];
 
 type Route = { pattern: string; render: (params: Record<string, string>) => ComponentChildren };
 
+// The first route is also the fallback for '/' and unknown paths.
 const ROUTES: Route[] = [
+  { pattern: '/home', render: () => <Home /> },
   { pattern: '/train', render: () => <TrainHome /> },
   { pattern: '/train/exercises', render: () => <Exercises /> },
   { pattern: '/train/routines', render: () => <Routines /> },
@@ -55,10 +59,10 @@ export function App() {
 
   // Opening the app (on its start page) with a workout in progress goes straight back to it.
   useEffect(() => {
-    if (path !== '/' && path !== '/train') return;
+    if (path !== '/' && path !== '/home' && path !== '/train') return;
     void getActiveWorkout().then((w) => w && navigate(`/train/workout/${w.id}`));
   }, []);
-  const tab = TABS.find((t) => path === t.path || path.startsWith(t.path + '/')) ?? TABS[0];
+  const tab = path === '/settings' ? null : (TABS.find((t) => path === t.path || path.startsWith(t.path + '/')) ?? TABS[0]);
 
   let screen: ComponentChildren = null;
   for (const r of ROUTES) {
@@ -74,7 +78,7 @@ export function App() {
     <div class="app">
       <UpdateBanner />
       <main class="screen">{screen}</main>
-      <BottomNav tabs={TABS} active={tab.path} />
+      <BottomNav tabs={TABS} active={tab?.path ?? ''} />
       <ConfirmHost />
     </div>
   );

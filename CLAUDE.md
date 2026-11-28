@@ -236,6 +236,21 @@ the same rhythm: build, test, check in the mobile browser, deploy, verify on the
     favourites, edit/delete entries on any day, daily view (consumed / target / remaining).
 11. **Polish** — empty states, confirm dialogs for deletes, final offline and install check.
 
+## Home (Today)
+
+- First tab and the page the app opens on (`/home`; `/` falls back to it). With a workout in
+  progress, opening the app on `/`, `/home` or `/train` goes straight to the workout.
+- Bottom nav: Home · Train · Body · Food. Settings has no tab: it opens from the gear on Home and
+  its back arrow returns to Home.
+- Today card: day type with switch, kcal left (headline) and protein/carbs/fat bars (protein
+  emphasised), then workout status: Resume, Done today, Next up (workout day), or Rest day.
+- Quick actions: + Food (today), Weight (inline box prefilled with today's or the last body
+  weight, saved as today's value), Workout.
+- "This week" (Mon–Sun), via `weekConsistency` in `src/domain/training.ts` (unit-tested):
+  workouts vs planned days (planned days that passed without one are misses); days with food
+  logged; days protein reached that day's target (rounded). Today joins a count only once it
+  is hit, so numbers don't drop in the morning. The backup reminder lives here (not on Train).
+
 ## Train home
 
 - Hero card: Resume (with timer) while a workout runs; otherwise "Next up" = the routine after
